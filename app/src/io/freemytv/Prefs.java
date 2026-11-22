@@ -419,6 +419,17 @@ final class Prefs {
     }
 
     /**
+     * How much of the wallpaper's photo shows through the veil over it (Backdrop.SHADES): the left, where the clock,
+     * the date and the weather are, and the right, where the photo shows. "normal" is the middle level.
+     */
+    static String wallpaperShade() { return sp().getString("wallpaperShade", "normal"); }
+
+    static void setWallpaperShade(String v) {
+        sp().edit().putString("wallpaperShade", v).apply();
+        version++;
+    }
+
+    /**
      * The photo chosen for the screensaver (its file name), or "" for none: then the screensaver shows the photos
      * in turn, as before.
      */

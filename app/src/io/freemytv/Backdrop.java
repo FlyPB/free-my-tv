@@ -71,7 +71,33 @@ final class Backdrop {
     }
 
     static Backdrop make(Bitmap src, boolean forLight) {
-        return make(src, forLight, false);
+        return make(src, forLight, false, SHADE_VALUES[2]);
+    }
+
+    /** The level of the veil over the person's photo (Home Settings > Photo visibility); the middle one for an
+     *  unknown key. */
+    static Backdrop make(Bitmap src, boolean forLight, boolean own, String shade) {
+        return make(src, forLight, own, shade(shade));
+    }
+
+    /**
+     * The veil over the person's own photo: the left (where the clock, the date and the weather are) and the
+     * right (where the photo shows), in the light theme and at night. The key is the level in the settings
+     * (Prefs.wallpaperShade); the numbers are how much the veil whitens (light) or darkens (night) the photo.
+     */
+    static final String[] SHADES = {"hidden", "subtle", "normal", "visible"};
+    private static final float[][] SHADE_VALUES = {
+            {0.95f, 0.80f, 0.92f, 0.80f},   // hidden: the photo is only a hint of colour
+            {0.82f, 0.45f, 0.76f, 0.50f},   // subtle: the text reads over any photo
+            {0.50f, 0.25f, 0.55f, 0.28f},   // normal
+            {0.20f, 0.05f, 0.30f, 0.08f},   // visible: the photo as it is
+    };
+
+    /** The four numbers of a level (the light theme's left and right, then the night's); the middle one for an
+     *  unknown key. */
+    static float[] shade(String key) {
+        for (int i = 0; i < SHADES.length; i++) if (SHADES[i].equals(key)) return SHADE_VALUES[i];
+        return SHADE_VALUES[2];
     }
 
     /**
@@ -79,7 +105,7 @@ final class Backdrop {
      * weather it is whitened (darkened at night) as much as a pick's, so the text stays readable, then less toward the
      * right, so it still reads as your photo. The glass and the drawer stay as they are.
      */
-    static Backdrop make(Bitmap src, boolean forLight, boolean own) {
+    static Backdrop make(Bitmap src, boolean forLight, boolean own, float[] shade) {
         // Cropped to 16:9 at the source's resolution first, then filtered down (no step over 2×).
         Bitmap crop = center(src, (float) W / H);
         if (crop != src) src.recycle();
@@ -104,7 +130,7 @@ final class Backdrop {
             int[] nightGlass = darken(glass, 0.56f);
             if (own) {
                 int[] sharp = reduce(out, GW, GH, 1, 1);
-                int[] lightBg = ramp(sharp.clone(), 0.5f, 0.25f, true), nightBg = ramp(sharp, 0.76f, 0.5f, false);
+                int[] lightBg = ramp(sharp.clone(), shade[0], shade[1], true), nightBg = ramp(sharp, shade[2], shade[3], false);
                 out.recycle();
                 return new Backdrop(null, frost, null, wide, light, lightGlass, night, nightGlass, lightBg, nightBg, GW, GH);
             }

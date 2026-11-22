@@ -1009,11 +1009,11 @@ public class SettingsActivity extends Activity {
          *  now playing, Home Assistant (only on builds with its address), quotes, one row per coin, then the TMDB and Watchmode keys and
          *  updates (the last row). */
         private static final int LANGUAGE_ROW = 0, TEMPERATURE_ROW = 1, THEME_ROW = 2, CLOCK_ROW = 3, PHOTOS_ROW = 4,
-                WALLPAPER_ROW = 5, SAVER_PHOTO_ROW = 6, SOUNDS_ROW = 7, TOP_ROW = 8, PICKS_ROW = 9, WATCH_ROW = 10,
-                SAVER_ROW = 11, ANDROID_APPS_ROW = 12, STORE_ROW = 13, STATUS_ICONS_ROW = 14, RECENTS_ROW = 15,
-                POWER_ON_ROW = 16, LIVE_BUTTON_ROW = 17, WEATHER_ROW = 18, CITY_ROW = 19, FORECAST_ROW = 20,
-                PLAYING_ROW = 21, HOME_ROW = Config.HOME_ASSISTANT ? 22 : -1, QUOTES_ROW = Config.HOME_ASSISTANT ? 23 : 22,
-                COIN_ROWS = QUOTES_ROW + 1;
+                WALLPAPER_ROW = 5, SHADE_ROW = 6, SAVER_PHOTO_ROW = 7, SOUNDS_ROW = 8, TOP_ROW = 9, PICKS_ROW = 10,
+                WATCH_ROW = 11, SAVER_ROW = 12, ANDROID_APPS_ROW = 13, STORE_ROW = 14, STATUS_ICONS_ROW = 15,
+                RECENTS_ROW = 16, POWER_ON_ROW = 17, LIVE_BUTTON_ROW = 18, WEATHER_ROW = 19, CITY_ROW = 20,
+                FORECAST_ROW = 21, PLAYING_ROW = 22, HOME_ROW = Config.HOME_ASSISTANT ? 23 : -1,
+                QUOTES_ROW = Config.HOME_ASSISTANT ? 24 : 23, COIN_ROWS = QUOTES_ROW + 1;
         /** No "home" on Xiaomi TVs: their remote sends one Home press as a burst of presses (HomeView.BURST_MS). */
         private static final String[] RECENTS = RemoteKeys.XIAOMI ? new String[] {"off", "drawer"}
                 : new String[] {"off", "drawer", "home"};
@@ -1032,6 +1032,7 @@ public class SettingsActivity extends Activity {
             l.add(Ui.tr("Clock"));
             l.add(Ui.tr("My Photos"));
             l.add(Ui.tr("Wallpaper"));
+            l.add(Ui.tr("Photo visibility"));
             l.add(Ui.tr("Screensaver photo"));
             l.add(Ui.tr("Navigation sounds"));
             l.add(Ui.tr("Top of the screen"));
@@ -1138,6 +1139,7 @@ public class SettingsActivity extends Activity {
                     : Prefs.photos() ? Ui.plural("plural|one:{n} photo|other:{n} photos", photos) : Ui.tr("Off");
             if (ImmichPhotos.configured(getContext())) v[PHOTOS_ROW] = immichPhotosValue(photos);
             v[WALLPAPER_ROW] = photoValue(Prefs.wallpaper());
+            v[SHADE_ROW] = shadeName(Prefs.wallpaperShade());
             v[SAVER_PHOTO_ROW] = photoValue(Prefs.saverPhoto());
             String clock = Prefs.clockFormat();
             v[CLOCK_ROW] = clock.equals("24") ? Ui.tr("24 hours") : clock.equals("12") ? Ui.tr("12 hours") : Ui.tr("Automatic");
@@ -1201,6 +1203,14 @@ public class SettingsActivity extends Activity {
                 return Ui.trf("{i} of {n}", "i", i + 1, "n", list.size());
             }
             return Ui.tr("Automatic");
+        }
+
+        /** The level of the veil over the photo, as the row shows it. */
+        private static String shadeName(String key) {
+            if (key.equals("hidden")) return Ui.tr("Almost hidden");
+            if (key.equals("subtle")) return Ui.tr("Subtle");
+            if (key.equals("visible")) return Ui.tr("Fully visible");
+            return Ui.tr("Normal");
         }
 
         /** The store the "App Store" button opens, as the row shows it. */
@@ -1550,6 +1560,13 @@ public class SettingsActivity extends Activity {
                     if (Photos.files(getContext()).isEmpty()) return;
                     Prefs.setPhotos(!Prefs.photos());
                     return;
+                case SHADE_ROW: {   // the veil over the photo: the arrows go through the levels
+                    String[] levels = Backdrop.SHADES;
+                    int at = java.util.Arrays.asList(levels).indexOf(Prefs.wallpaperShade());
+                    if (at < 0) at = 2;
+                    Prefs.setWallpaperShade(levels[(at + dir + levels.length) % levels.length]);
+                    return;
+                }
                 case WALLPAPER_ROW:
                 case SAVER_PHOTO_ROW: {
                     // The photos in turn, with "Automatic" (none) before the first one.

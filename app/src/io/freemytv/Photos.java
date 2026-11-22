@@ -149,6 +149,7 @@ final class Photos {
     private static final ExecutorService worker = Executors.newSingleThreadExecutor();
     private static final Handler main = new Handler(Looper.getMainLooper());
     private static File built, building;
+    private static String builtShade;
     private static Backdrop backdrop;
 
     /**
@@ -162,19 +163,23 @@ final class Photos {
             if (!on(c)) {
                 backdrop = null;
                 built = null;
+                builtShade = null;
                 return null;
             }
             List<File> list = files(c);
             want = list.get((int) ((System.currentTimeMillis() / 3_600_000L) % list.size()));
         }
         final File photo = want;
-        if (!photo.equals(built) && !photo.equals(building)) {
+        final String shade = Prefs.wallpaperShade();
+        // The veil over the photo is part of what was built: a new level asks for the photo again.
+        boolean same = photo.equals(built) && shade.equals(builtShade);
+        if (!same && !photo.equals(building)) {
             building = photo;
             worker.execute(() -> {
                 Backdrop b = null;
                 try {
                     Bitmap src = BitmapFactory.decodeFile(photo.getPath());
-                    if (src != null) b = Backdrop.make(src, true, true);
+                    if (src != null) b = Backdrop.make(src, true, true, shade);
                 } catch (RuntimeException | OutOfMemoryError e) {
                     AppLog.w("photos: background from " + photo.getName() + ": " + e.getMessage());
                 }
@@ -183,6 +188,7 @@ final class Photos {
                     if (b == null) return;
                     backdrop = b;
                     built = photo;
+                    builtShade = shade;
                 }
                 main.post(ready);
             });
