@@ -64,10 +64,11 @@ final class HomeApps {
     private HomeApps() {}
 
     static final int APP = 0, LIVE_TV = 1, INPUT = 2, ALL_APPS = 3, SETTINGS = 4, ANDROID_SETTINGS = 5, DEVICE = 6;
-    /** The power button: shuts the TV down or restarts it, each with a confirmation. */
-    static final int POWER = 10;
+    /** The power button: shuts the TV down or restarts it, each with a confirmation. Its number is above the other
+     *  kinds' (0 to 12), so a new kind doesn't land on this one. */
+    static final int POWER = 13;
     /** The "Free memory" button: puts the apps that are running and not in front to sleep. */
-    static final int FREE_MEMORY = 11;
+    static final int FREE_MEMORY = 14;
     /** The "HDMI Inputs" button: opens the bottom drawer on the inputs (the home screen handles it). */
     static final int INPUTS = 7;
     /** The Recent Apps switcher (the home screen opens it). */
