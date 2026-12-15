@@ -37,7 +37,7 @@ public final class BackupRulesTest {
             check(!ok(secret, "x") && !ok(secret, true) && !ok(secret, 1), secret + " must never be in a file");
         }
         check(BackupRules.managed().contains("shelf") && BackupRules.managed().contains("watchOff")
-                && BackupRules.managed().size() == 14 + 6 + 13 + 10 + 3 + 1, "the managed list");
+                && BackupRules.managed().size() == 14 + 6 + 17 + 10 + 3 + 1, "the managed list");
         check(ok("theme", "schedule") && ok("darkFrom", 1140) && ok("darkUntil", 0) && !ok("darkUntil", 1440)
                 && !ok("darkFrom", -30) && !ok("darkFrom", "1140"), "the Schedule theme and its two times");
         check(ok("blur", 0) && ok("blur", 2) && !ok("blur", 3) && !ok("blur", "high"), "background blur is 0, 1 or 2");
@@ -46,6 +46,11 @@ public final class BackupRulesTest {
                 "the small clock, burn-in protection and Bluetooth audio are switches");
         check(ok("coinunit0", "USD") && ok("coinunit2", "") && !ok("coinunit3", "USD") && !ok("coinunit1", "EUR")
                 && BackupRules.managed().contains("coinunit1"), "a coin in dollars: Bitcoin, Ethereum and Solana only");
+        check(ok("wallpaper", "001-cachoeira.jpg") && ok("wallpaper", "") && !ok("wallpaper", "../etc/passwd")
+                && ok("saverPhoto", "12-leopardo.jpg"), "the wallpaper's and the screensaver's photo");
+        check(ok("wallpaperShade", "normal") && ok("wallpaperShade", "visible") && !ok("wallpaperShade", "black"),
+                "how much of the photo shows through the veil over it");
+        check(ok("store", "com.aurora.store") && ok("store", "") && !ok("store", "a b"), "the app store's package");
         check(BackupRules.city("Harka", "47.6", "16.6") && !BackupRules.city("Harka", "95", "16.6")
                 && !BackupRules.city("Harka", "47.6", "181") && !BackupRules.city("Harka", "NaN", "16.6")
                 && !BackupRules.city("Harka", "x", "16.6") && !BackupRules.city(null, "47.6", "16.6")

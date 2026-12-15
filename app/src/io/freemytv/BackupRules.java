@@ -23,7 +23,7 @@ final class BackupRules {
             "topButtons", "inputsOrder", "inputsHidden"));
     static final List<String> CHOICES = Collections.unmodifiableList(Arrays.asList("language", "temperature", "theme",
             "clock", "topContent", "recents", "powerOn", "forecast", "cards", "sleepPlace", "darkFrom", "darkUntil",
-            "blur"));
+            "blur", "wallpaper", "saverPhoto", "wallpaperShade", "store"));
     static final int COINS = 10;
     /** A coin row in dollars (#486): only Bitcoin, Ethereum and Solana have one; "" is the TV's currency. */
     static final int COIN_UNITS = 3;
@@ -33,6 +33,8 @@ final class BackupRules {
     private static final Pattern KEY_APP = Pattern.compile("[A-Za-z0-9_.#]{0,200}");   // a package, "" (nothing) or "pkg#panel"
     private static final Pattern COIN = Pattern.compile("coin[0-9]");
     private static final Pattern COIN_UNIT = Pattern.compile("coinunit[0-2]");
+    /** A photo's file name in the app's own folder: no path, no control characters. */
+    private static final Pattern PHOTO = Pattern.compile("[^/\\\\\\p{Cntrl}]{1,200}");
 
     /** Every setting the file may carry, one by one (the three of the city are named by city()). */
     static List<String> managed() {
@@ -68,12 +70,21 @@ final class BackupRules {
             case "forecast": return one(value, "hours", "days");
             case "cards": return value instanceof Integer && (Integer) value >= 3 && (Integer) value <= maxCards;
             case "sleepPlace": return value instanceof Integer && (Integer) value >= 0 && (Integer) value < places;
+            case "wallpaper": case "saverPhoto":   // a photo's name in the app's own folder ("" is "Automatic")
+                return value instanceof String && photoName((String) value);
+            case "wallpaperShade": return one(value, "hidden", "subtle", "normal", "visible");
+            case "store": return value instanceof String && (((String) value).isEmpty() || packageName((String) value));
             default: return false;
         }
     }
 
     private static boolean one(Object value, String... allowed) {
         return value instanceof String && Arrays.asList(allowed).contains(value);
+    }
+
+    /** A photo's file name ("" is "Automatic": no photo). */
+    private static boolean photoName(String s) {
+        return s.isEmpty() || PHOTO.matcher(s).matches();
     }
 
     private static boolean degrees(String s, double limit) {

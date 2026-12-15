@@ -1478,6 +1478,8 @@ public class SettingsActivity extends Activity {
                         SleepOverlay.update(c);   // the pill's place, glass and language
                         if (Prefs.statusIcons() && !icons) requestBluetooth();
                         if (recent && !Prefs.shelfRecent()) Recent.clear(c);   // back to "My order": the list goes, as from its row
+                        String store = Prefs.storePackage();
+                        if (!store.isEmpty()) ModeJob.scheduleStore(c, store);   // the imported store is turned on, as from its row
                         watchPickPending = true;   // Continue Watching may have come on: its permission, as from its row
                         commitWatch();
                         whyRows = null;   // the Quotes widget may have changed, and the language
