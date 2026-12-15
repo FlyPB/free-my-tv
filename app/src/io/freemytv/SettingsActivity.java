@@ -1844,7 +1844,7 @@ public class SettingsActivity extends Activity {
                 }
                 case ANDROID_APPS_ROW: Prefs.setAndroidApps(!Prefs.androidApps()); break;
                 case STORE_ROW: {
-                    // The stores this TV has, in turn: the one in use opens the "App Store" button, the others go off.
+                    // The stores this TV has, in turn: the one in use opens the "App Store" button; the others stay as they are.
                     List<String> list = stores();
                     if (list.isEmpty()) return;
                     int at = list.indexOf(Prefs.storePackage());

@@ -1083,13 +1083,14 @@ final class HomeMode {
 
     /**
      * The app stores this app knows: the one the TV came with, Amazon's, Aurora Store and F-Droid (the two that need
-     * no Google account). Home Settings > App Store picks the one in use and turns the others off.
+     * no Google account). Home Settings > App Store picks the one the button opens.
      */
     static final String[] STORES = {"com.android.vending", "com.amazon.venezia", "com.aurora.store", "org.fdroid.fdroid"};
 
     /**
-     * The store the "App Store" button opens: the chosen one is on, the others off (still installed, back with a
-     * button). The one turned off goes on the state's list, so "Original" brings it back.
+     * The store the "App Store" button opens: the chosen one is turned on, and the others are left as they are, so
+     * more than one can be used at the same time. The stores an earlier version turned off come back on, and leave
+     * the state's list (where "Original" brought them back), so the boot check doesn't turn them off again.
      */
     static void storeNow(Context c, String pkg) {
         if (pkg.isEmpty()) return;
@@ -1097,12 +1098,11 @@ final class HomeMode {
         try (Adb adb = connect(c, state(c))) {
             Set<String> disabled = new HashSet<>(stringList(state(c), "disabled"));
             for (String other : STORES) {
-                if (other.equals(pkg)) {
-                    if (adb.shell("pm enable " + other).contains("new state: enabled")) disabled.remove(other);
-                } else if (adb.shell("pm disable-user --user 0 " + other).contains("disabled-user")) {
-                    disabled.add(other);
-                }
+                if (!disabled.contains(other)) continue;
+                adb.shell("pm enable " + other);
+                disabled.remove(other);
             }
+            adb.shell("pm enable " + pkg);
             JSONObject s = state(c);
             s.put("disabled", new JSONArray(sorted(disabled)));
             save(c, s);
